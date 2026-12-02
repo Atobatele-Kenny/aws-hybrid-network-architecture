@@ -1,6 +1,10 @@
 # AWS Hybrid & Multi-Cloud Network Architecture
 
-Engineering from first principles: an independent reference implementation for segmented AWS networks and hybrid connectivity.
+I developed this reference architecture to explore how independent cloud networks can be connected without sacrificing routing control or introducing unnecessary trust between environments.
+
+My starting point is the routing problem itself: which networks need to communicate, how traffic returns, and what happens when a path fails. I chose Transit Gateway as the AWS routing hub because it allows routing policy to be separated from individual VPCs. The Azure gateway is provisioned independently to avoid circular dependencies between the two environments.
+
+Engineering from first principles.
 
 ## Architecture
 
@@ -17,6 +21,8 @@ flowchart TD
 Dashed links represent integration targets, not verified connectivity.
 
 ## Implementation
+
+I have kept the default topology isolated and made cross-network access an explicit configuration decision. The baseline comprises:
 
 - Two AWS VPCs with dedicated attachment and workload subnets across two availability zones.
 - Transit Gateway with explicit route associations and opt-in inter-VPC routes.
