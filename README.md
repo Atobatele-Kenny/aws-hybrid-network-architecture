@@ -1,22 +1,54 @@
 # AWS Hybrid & Multi-Cloud Network Architecture
 
-An independent engineering reference project for secure, resilient connectivity between AWS VPCs, Microsoft Azure and on-premises networks.
+Engineering from first principles: an independent reference implementation for segmented AWS networks and hybrid connectivity.
 
-## Status
+## Architecture
 
-Design and implementation in progress. No cloud resources have been deployed. No connectivity or failover claims have been validated.
+```mermaid
+flowchart TD
+ A[Application VPC] --> T[AWS Transit Gateway]
+ S[Shared services VPC] --> T
+ T --- V[AWS IPsec VPN connections]
+ V -. Peer integration required .- Z[Azure active-active VPN gateway]
+ V -. Peer integration required .- O[On-premises gateway]
+ Z --- N[Azure VNet]
+```
 
-## Design objectives
+Dashed links represent integration targets, not verified connectivity.
 
-- Centralized AWS Transit Gateway routing with explicit segmentation.
-- Redundant IPsec VPN tunnels and dynamic BGP routing.
-- Non-overlapping address spaces and least-privilege network access.
-- Modular Terraform, automated static checks and operational runbooks.
+## Implementation
 
-## Scope
+- Two AWS VPCs with dedicated attachment and workload subnets across two availability zones.
+- Transit Gateway with explicit route associations and opt-in inter-VPC routes.
+- Optional AWS-side IKEv2 VPN connections with BGP enabled.
+- Separate Azure gateway infrastructure root.
+- Explicit static external routing; shared external trust boundary.
 
-The AWS network is the initial implementation target. Azure and on-premises peer configuration, interoperability and failover require separate validation. GCP and OCI are potential extensions, not implemented integrations.
+## Documentation
 
-## Safety
+- [Addressing](docs/addressing.md)
+- [Architecture decision](architecture/decisions/0001-transit-gateway.md)
+- [Implementation boundaries](docs/implementation.md)
+- [Hybrid integration](docs/hybrid-connectivity.md)
+- [Operations](docs/operations.md)
+- [Cost model](docs/finops.md)
+- [Validation plan](docs/validation-plan.md)
+- [Security](SECURITY.md)
 
-Use isolated test accounts and synthetic network identifiers. Never commit VPN secrets or Terraform state. Review costs before deployment. This project does not automatically deploy resources.
+## Validation
+
+From the repository root:
+
+```sh
+terraform -chdir=terraform/environments/dev init -backend=false
+terraform -chdir=terraform/environments/dev validate
+terraform -chdir=terraform/environments/azure init -backend=false
+terraform -chdir=terraform/environments/azure validate
+python3 -m unittest discover -s tests -v
+```
+
+[CI results](https://github.com/Atobatele-Kenny/aws-hybrid-network-architecture/actions)
+
+## Limitations
+
+No resources have been deployed. Static validation does not demonstrate operational connectivity. Azure peer connections require manual configuration; dynamic TGW propagation, cross-attachment failover and per-peer isolation are not implemented. Workload firewall controls and monitoring deployment are outside the baseline. Do not apply without reviewing cost, security and routing. This is not a production-ready deployment.
