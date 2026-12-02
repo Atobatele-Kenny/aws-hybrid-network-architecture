@@ -1,0 +1,3 @@
+# Implementation boundaries
+
+The development root creates two private VPCs, dedicated attachment subnets, a Transit Gateway and isolated route tables. Cross-VPC routing is opt-in. Optional BGP VPN peers create AWS-side connections only; external routes are intentionally not propagated until a peer-specific routing policy is implemented. No Azure gateway, on-premises device, workload instances or end-to-end connectivity is deployed by this baseline. Changing region requires matching availability zones. Applying even the default configuration incurs AWS charges. Do not apply before reviewing a plan and costs.
